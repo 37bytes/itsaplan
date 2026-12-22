@@ -45,32 +45,41 @@ export default function WorklogForm({
     onSubmit({ minutes, spentOn, note: note.trim() || null });
   }
 
-  function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Enter') submit();
+  function onKeyDown(e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) {
     if (e.key === 'Escape') onCancel();
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      submit();
+    }
+  }
+
+  function onTimeKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    onKeyDown(e);
+    if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey) submit();
   }
 
   return (
     <div className="overflow-hidden rounded-lg border bg-muted/20 shadow-xs transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/30">
-      <div className="flex items-center gap-3 px-3 py-2.5 text-sm">
+      <div className="flex items-start gap-3 px-3 py-2.5 text-sm">
         <input
           autoFocus
           value={time}
           placeholder={t('timePlaceholder')}
           aria-label={t('time')}
           dir="ltr"
-          className="w-16 shrink-0 bg-transparent font-medium tabular-nums outline-none placeholder:font-normal placeholder:text-subtle-foreground"
+          className="w-16 shrink-0 bg-transparent py-0.5 font-medium tabular-nums outline-none placeholder:font-normal placeholder:text-subtle-foreground"
           onChange={(e) => setTime(e.target.value)}
-          onKeyDown={onKeyDown}
+          onKeyDown={onTimeKeyDown}
         />
-        <span aria-hidden className="h-4 border-s" />
-        <input
+        <span aria-hidden className="mt-1.5 h-4 border-s" />
+        <textarea
           value={note}
+          rows={3}
           placeholder={t('notePlaceholder')}
           aria-label={t('note')}
           maxLength={NOTE_MAX}
           dir="auto"
-          className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-subtle-foreground"
+          className="min-w-0 flex-1 resize-y bg-transparent py-0.5 outline-none placeholder:text-subtle-foreground"
           onChange={(e) => setNote(e.target.value)}
           onKeyDown={onKeyDown}
         />

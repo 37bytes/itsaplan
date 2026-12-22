@@ -40,7 +40,10 @@ export default function WorklogRow({
         </span>
       )}
       {entry.note && (
-        <span dir="auto" className="min-w-0 truncate text-sm text-muted-foreground">
+        <span
+          dir="auto"
+          className="min-w-0 flex-1 text-sm break-words whitespace-pre-line text-muted-foreground"
+        >
           {entry.note}
         </span>
       )}

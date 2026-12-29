@@ -3,15 +3,12 @@ import { Download, MessageSquare, PenLine, Plus, Trash } from 'lucide-react';
 import type { Attachment } from '@/lib/api/endpoints/attachments';
 import { isImage, setEmbedDragData } from '@/components/common/editor/attachmentEmbed';
 import { attachmentPreviewKind } from '@/components/common/attachments/attachmentPreviewKind';
+import { formatDateTime } from '@/utils/dates';
 import { formatSize } from '@/utils/fileSize';
 import AttachmentThumb from '@/components/common/attachments/AttachmentThumb';
 import { Button } from '@/components/ui/button';
 import { useTranslations } from 'next-intl';
 
-// One attachment in the Attachments section: a small preview, the name and the size.
-// The actions take the place of the size while the row is hovered or focused, and
-// stay shown on a phone. Unless read-only, the whole row is the drag source, so it
-// can be dropped into the description.
 export default function IssueAttachmentRow({
   attachment,
   thumbnailUrl,
@@ -42,11 +39,17 @@ export default function IssueAttachmentRow({
       };
   const file = (
     <>
-      <span className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-muted [&_svg]:size-4">
+      <span className="relative mt-0.5 flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-muted [&_svg]:size-4">
         <AttachmentThumb attachment={{ ...attachment, url: thumbnailUrl }} sizes="32px" />
       </span>
-      <span className="min-w-0 flex-1 truncate text-sm" dir="auto">
-        {attachment.filename}
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm wrap-anywhere" dir="auto">
+          {attachment.filename}
+        </span>
+        <span className="mt-0.5 block text-xs text-subtle-foreground tabular-nums">
+          {formatSize(attachment.sizeBytes)} ·{' '}
+          <time dateTime={attachment.createdAt}>{formatDateTime(attachment.createdAt)}</time>
+        </span>
       </span>
     </>
   );
@@ -55,7 +58,7 @@ export default function IssueAttachmentRow({
   return (
     <div
       {...dragProps}
-      className="group flex min-h-10 items-center gap-2.5 rounded-md px-2 py-1 hover:bg-accent/50"
+      className="flex min-h-10 flex-wrap items-start gap-x-2.5 gap-y-1 rounded-md px-2 py-1 hover:bg-accent/50"
     >
       {viewable ? (
         <button
@@ -63,19 +66,15 @@ export default function IssueAttachmentRow({
           onClick={onOpen}
           title={t('openPreview')}
           aria-label={t('open', { name: attachment.filename })}
-          className="flex min-w-0 flex-1 cursor-zoom-in items-center gap-2.5 text-start"
+          className="flex min-w-0 flex-[1_1_13rem] cursor-zoom-in items-start gap-2.5 text-start"
         >
           {file}
         </button>
       ) : (
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">{file}</div>
+        <div className="flex min-w-0 flex-[1_1_13rem] items-start gap-2.5">{file}</div>
       )}
 
-      <span className="shrink-0 text-xs text-subtle-foreground tabular-nums group-focus-within:hidden group-hover:hidden max-sm:hidden">
-        {formatSize(attachment.sizeBytes)}
-      </span>
-
-      <div className="hidden shrink-0 items-center gap-0.5 group-focus-within:flex group-hover:flex max-sm:flex">
+      <div className="ms-auto flex flex-wrap items-center gap-0.5">
         {!readOnly && (
           <Button
             variant="ghost"
